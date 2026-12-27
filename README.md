@@ -78,6 +78,11 @@ Reproduce with `python evaluate.py --model-dir <dir>`. Raw data:
 
 ![Sample images with the captions the model produced](results/contact_sheet.png)
 
+Photos in this sheet: pagoda by danielbuechele and flower by vultilion, both
+[CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), resized with captions
+added; Grace Hopper portrait, U.S. Navy, public domain
+([details](samples/ATTRIBUTION.md)).
+
 | Image | Greedy caption | Verdict | Beam width 3 caption | Verdict |
 |---|---|---|---|---|
 | Red circle, blue square | the flag of france | wrong | a red and blue circle on a white background | partial |
@@ -102,10 +107,14 @@ How to read this:
 - Keywords were written before the run. The matcher was then fixed to accept
   plurals ("flowers"), and the hits recomputed on the same captions.
 - Timings: 16 logical CPUs, 4 torch threads, median of 3 runs, on a machine
-  shared with other work. They exclude start-up. A cold first caption, including
-  importing torch and loading the model, took over a minute on the loaded
-  machine. A single CLI call later reported 28 s for its first inference, so
-  the 1.4 s figure applies only to a warm, long-running process.
+  shared with other work. They exclude start-up. A later re-run in a fresh
+  virtual environment ([`results/captions_rerun.json`](results/captions_rerun.json))
+  gave identical captions but medians of 3.6 s (greedy) and 7.1 s (beam 3), so
+  treat the timings as dependent on machine load.
+- A one-off CLI call is much slower: three runs took 33-43 s from start to
+  finish, of which 3-6 s was inference
+  ([`results/cli_timing.json`](results/cli_timing.json)). The rest is importing
+  the libraries and loading the model.
 
 Image sources and licences: [`samples/ATTRIBUTION.md`](samples/ATTRIBUTION.md).
 
