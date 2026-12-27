@@ -104,7 +104,8 @@ How to read this:
 - Timings: 16 logical CPUs, 4 torch threads, median of 3 runs, on a machine
   shared with other work. They exclude start-up. A cold first caption, including
   importing torch and loading the model, took over a minute on the loaded
-  machine.
+  machine. A single CLI call later reported 28 s for its first inference, so
+  the 1.4 s figure applies only to a warm, long-running process.
 
 Image sources and licences: [`samples/ATTRIBUTION.md`](samples/ATTRIBUTION.md).
 
