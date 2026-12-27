@@ -1,0 +1,29 @@
+{
+  "drawing_shapes.png": {
+    "the flag of france": {"verdict": "wrong", "note": "A red circle and a blue square, not a flag."},
+    "a red and blue circle on a white background": {"verdict": "partial", "note": "Colours right; the square is missed."}
+  },
+  "drawing_house.png": {
+    "a house with a tree in the fore": {"verdict": "partial", "note": "House and tree right; unfinished phrase, the tree is beside the house."},
+    "a house with a tree in front of it": {"verdict": "partial", "note": "The tree is beside the house, not in front."}
+  },
+  "drawing_sailboat.png": {
+    "a sailboat floating in the ocean": {"verdict": "correct", "note": ""},
+    "a sail boat floating in the ocean": {"verdict": "correct", "note": ""}
+  },
+  "drawing_bar_chart.png": {
+    "a bar chart with the number of people in each region": {"verdict": "partial", "note": "It is a bar chart; people and regions are invented, the chart has no labels."}
+  },
+  "photo_grace_hopper.jpg": {
+    "a woman in a uniform standing in front of an american flag": {"verdict": "correct", "note": ""},
+    "an older woman in a military uniform standing in front of an american flag": {"verdict": "correct", "note": ""}
+  },
+  "photo_china.jpg": {
+    "a pagoda tower": {"verdict": "correct", "note": "Short but right."},
+    "a view of a pagoda tower in the middle of a lake": {"verdict": "partial", "note": "The tower is on a wooded hill above the lake, not in it."}
+  },
+  "photo_flower.jpg": {
+    "two orange flowers": {"verdict": "correct", "note": "One main bloom and part of a second at the lower edge."},
+    "two orange flowers with green leaves in the background": {"verdict": "correct", "note": "The background is blurred foliage."}
+  }
+}
