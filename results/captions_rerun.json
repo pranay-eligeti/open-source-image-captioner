@@ -1,0 +1,207 @@
+{
+  "generated_utc": "2026-12-27T14:44:45+00:00",
+  "model": "blip-image-captioning-base",
+  "device": "cpu",
+  "torch": "2.16.0+cpu",
+  "transformers": "4.57.6",
+  "python": "3.11.18",
+  "torch_threads": 4,
+  "logical_cpus": 16,
+  "model_load_seconds": 0.72,
+  "repeats": 3,
+  "note": "Shared development machine; other work may have been running.",
+  "summary": {
+    "greedy": {
+      "images": 7,
+      "keyword_hits": 5,
+      "manual_verdicts": {
+        "correct": 4,
+        "partial": 2,
+        "wrong": 1,
+        "unjudged": 0
+      },
+      "median_latency_ms": 3605.9
+    },
+    "beam3": {
+      "images": 7,
+      "keyword_hits": 5,
+      "manual_verdicts": {
+        "correct": 3,
+        "partial": 4,
+        "wrong": 0,
+        "unjudged": 0
+      },
+      "median_latency_ms": 7065.5
+    }
+  },
+  "results": [
+    {
+      "image": "drawing_shapes.png",
+      "reference": "a red circle and a blue square on a white background",
+      "width": 640,
+      "height": 480,
+      "captions": {
+        "greedy": {
+          "caption": "the flag of france",
+          "stable_across_repeats": true,
+          "median_latency_ms": 2948.9,
+          "keyword_hit": false,
+          "manual_verdict": "wrong",
+          "manual_note": "A red circle and a blue square, not a flag."
+        },
+        "beam3": {
+          "caption": "a red and blue circle on a white background",
+          "stable_across_repeats": true,
+          "median_latency_ms": 7065.5,
+          "keyword_hit": false,
+          "manual_verdict": "partial",
+          "manual_note": "Colours right; the square is missed."
+        }
+      }
+    },
+    {
+      "image": "drawing_house.png",
+      "reference": "a cartoon house with a red roof, a tree and a yellow sun",
+      "width": 640,
+      "height": 480,
+      "captions": {
+        "greedy": {
+          "caption": "a house with a tree in the fore",
+          "stable_across_repeats": true,
+          "median_latency_ms": 4259.8,
+          "keyword_hit": true,
+          "manual_verdict": "partial",
+          "manual_note": "House and tree right; unfinished phrase, the tree is beside the house."
+        },
+        "beam3": {
+          "caption": "a house with a tree in front of it",
+          "stable_across_repeats": true,
+          "median_latency_ms": 8765.9,
+          "keyword_hit": true,
+          "manual_verdict": "partial",
+          "manual_note": "The tree is beside the house, not in front."
+        }
+      }
+    },
+    {
+      "image": "drawing_sailboat.png",
+      "reference": "a sailboat with white sails on blue water",
+      "width": 640,
+      "height": 480,
+      "captions": {
+        "greedy": {
+          "caption": "a sailboat floating in the ocean",
+          "stable_across_repeats": true,
+          "median_latency_ms": 3605.9,
+          "keyword_hit": true,
+          "manual_verdict": "correct",
+          "manual_note": ""
+        },
+        "beam3": {
+          "caption": "a sail boat floating in the ocean",
+          "stable_across_repeats": true,
+          "median_latency_ms": 5327.6,
+          "keyword_hit": true,
+          "manual_verdict": "correct",
+          "manual_note": ""
+        }
+      }
+    },
+    {
+      "image": "drawing_bar_chart.png",
+      "reference": "a bar chart with five blue bars",
+      "width": 640,
+      "height": 480,
+      "captions": {
+        "greedy": {
+          "caption": "a bar chart with the number of people in each region",
+          "stable_across_repeats": true,
+          "median_latency_ms": 4013.4,
+          "keyword_hit": true,
+          "manual_verdict": "partial",
+          "manual_note": "It is a bar chart; people and regions are invented, the chart has no labels."
+        },
+        "beam3": {
+          "caption": "a bar chart with the number of people in each region",
+          "stable_across_repeats": true,
+          "median_latency_ms": 7907.0,
+          "keyword_hit": true,
+          "manual_verdict": "partial",
+          "manual_note": "It is a bar chart; people and regions are invented, the chart has no labels."
+        }
+      }
+    },
+    {
+      "image": "photo_grace_hopper.jpg",
+      "reference": "a woman in a navy uniform and cap in front of a flag",
+      "width": 512,
+      "height": 600,
+      "captions": {
+        "greedy": {
+          "caption": "a woman in a uniform standing in front of an american flag",
+          "stable_across_repeats": true,
+          "median_latency_ms": 4931.2,
+          "keyword_hit": true,
+          "manual_verdict": "correct",
+          "manual_note": ""
+        },
+        "beam3": {
+          "caption": "an older woman in a military uniform standing in front of an american flag",
+          "stable_across_repeats": true,
+          "median_latency_ms": 7674.5,
+          "keyword_hit": true,
+          "manual_verdict": "correct",
+          "manual_note": ""
+        }
+      }
+    },
+    {
+      "image": "photo_china.jpg",
+      "reference": "a traditional Chinese temple pavilion with a curved roof among trees",
+      "width": 640,
+      "height": 427,
+      "captions": {
+        "greedy": {
+          "caption": "a pagoda tower",
+          "stable_across_repeats": true,
+          "median_latency_ms": 3065.0,
+          "keyword_hit": false,
+          "manual_verdict": "correct",
+          "manual_note": "Short but right."
+        },
+        "beam3": {
+          "caption": "a view of a pagoda tower in the middle of a lake",
+          "stable_across_repeats": true,
+          "median_latency_ms": 6216.2,
+          "keyword_hit": false,
+          "manual_verdict": "partial",
+          "manual_note": "The tower is on a wooded hill above the lake, not in it."
+        }
+      }
+    },
+    {
+      "image": "photo_flower.jpg",
+      "reference": "a close-up of an orange-red flower against a dark green background",
+      "width": 640,
+      "height": 427,
+      "captions": {
+        "greedy": {
+          "caption": "two orange flowers",
+          "stable_across_repeats": true,
+          "median_latency_ms": 2658.6,
+          "keyword_hit": true,
+          "manual_verdict": "correct",
+          "manual_note": "One main bloom and part of a second at the lower edge."
+        },
+        "beam3": {
+          "caption": "two orange flowers with green leaves in the background",
+          "stable_across_repeats": true,
+          "median_latency_ms": 5023.1,
+          "keyword_hit": true,
+          "manual_verdict": "correct",
+          "manual_note": "The background is blurred foliage."
+        }
+      }
+    }
+  ]
+}

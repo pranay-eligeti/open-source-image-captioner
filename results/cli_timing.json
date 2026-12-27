@@ -1,0 +1,24 @@
+{
+  "generated_utc": "2026-12-27T14:40:27+00:00",
+  "command": "python captioner.py samples/photo_china.jpg",
+  "python": "3.11.18",
+  "logical_cpus": 16,
+  "note": "One new process per run on a shared development machine, in a fresh virtual environment.",
+  "runs": [
+    {
+      "wall_seconds": 39.7,
+      "inference_ms": 5741.1,
+      "caption": "a pagoda tower"
+    },
+    {
+      "wall_seconds": 33.2,
+      "inference_ms": 3006.6,
+      "caption": "a pagoda tower"
+    },
+    {
+      "wall_seconds": 43.0,
+      "inference_ms": 3307.8,
+      "caption": "a pagoda tower"
+    }
+  ]
+}
