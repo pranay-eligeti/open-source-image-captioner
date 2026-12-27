@@ -1,0 +1,4 @@
+# Tests use test doubles for the model, so torch and transformers are not needed.
+pillow==13.0.0
+streamlit==1.69.0
+pytest==9.2.0
