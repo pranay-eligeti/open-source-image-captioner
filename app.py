@@ -2,10 +2,12 @@
 import os
 from pathlib import Path
 
+from PIL import Image
 import streamlit as st
 
 import captioner
-from imaging import MAX_BYTES, MAX_PIXELS, CaptionError, read_limited, validate_image
+from imaging import (MAX_BYTES, MAX_PIXELS, CaptionError, read_limited, to_rgb,
+                     validate_image)
 
 SAMPLES = Path(__file__).resolve().parent / "samples"
 NONE = "(none)"
@@ -50,11 +52,14 @@ def main():
             st.info("Upload an image or choose a sample to begin.")
             return
         info = validate_image(data)
+        # Preview what the model sees. Given raw bytes, st.image drops the EXIF
+        # rotation when it shrinks a wide photo, showing it sideways.
+        preview = to_rgb(Image, data)
     except CaptionError as exc:
         st.error(str(exc))
         return
 
-    st.image(data, caption=f"{info.format}, {info.width}x{info.height}")
+    st.image(preview, caption=f"{info.format}, {info.width}x{info.height}")
     if not st.button("Generate caption", type="primary"):
         return
     try:

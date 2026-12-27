@@ -1,3 +1,4 @@
+import io
 from pathlib import Path
 from unittest.mock import patch
 
@@ -53,3 +54,20 @@ def test_model_problem_is_shown_and_no_caption_appears():
     app = click_sample(BrokenCaptioner)
     assert "missing: config.json" in app.error[0].value
     assert not app.subheader
+
+
+def test_preview_is_rotated_like_the_model_input():
+    from PIL import Image
+
+    buffer = io.BytesIO()
+    exif = Image.Exif()
+    exif[0x0112] = 6  # stored sideways, as phone cameras often do
+    Image.new("RGB", (3000, 2000), "red").save(buffer, "JPEG", exif=exif)
+    shown = []
+    with patch("streamlit.image", lambda image, **kwargs: shown.append(image.size)), \
+            patch("streamlit.file_uploader",
+                  lambda *args, **kwargs: io.BytesIO(buffer.getvalue())):
+        app = AppTest.from_file(APP, default_timeout=60)
+        app.run()
+    assert not app.exception and not app.error
+    assert shown == [(2000, 3000)]
