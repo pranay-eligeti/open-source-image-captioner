@@ -1,52 +1,140 @@
-# 07 - Offline image captioner
+# Offline image captioner
 
-Caption a local image with the real optional Salesforce BLIP base image-captioning checkpoint via Hugging Face Transformers. No cloud calls, accounts, keys, metadata-based guesses, or fallback captions. The original synthetic `demo.ppm` is a 96×64 geometric scene, not third-party media.
+Describe a local image in one sentence without sending it anywhere: useful for
+drafting alt text or rough labels, with a person checking the result. It runs the
+pretrained Salesforce BLIP base captioning model on a CPU, through a CLI or a
+small Streamlit UI. A caption is only ever model output; if anything fails you
+get an error, never a substitute description.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    A[Local image] --> B[Validate and decode RGB]
-    B --> C[BLIP processor]
-    D[Local or cached safetensors checkpoint] --> E[BLIP CPU inference]
-    C --> E
-    E --> F[Decode generated tokens]
-    F --> G[JSON caption]
-    B -->|Failure| H[Stderr and exit 2]
-    E -->|Missing dependencies or weights| H
+    A[Upload or file path] --> B{Size, format, pixel count,<br/>integrity}
+    B -->|rejected| X[Error, no caption]
+    B --> C[RGB decode: EXIF rotation,<br/>transparency on white]
+    M[Local BLIP checkpoint] --> N{Required files present<br/>and model_type = blip}
+    N -->|no| X
+    C --> D[BLIP processor and generate, CPU]
+    N --> D
+    D --> E[Caption in CLI JSON or UI]
 ```
 
-## Run and test (Python 3.14)
+| File | Role |
+|---|---|
+| `imaging.py` | Validation and decoding of untrusted images |
+| `captioner.py` | Model checks, loading, generation, CLI |
+| `app.py` | Streamlit UI |
+| `evaluate.py` | Runs the samples and writes `results/` |
+| `make_samples.py` | Draws the sample drawings, copies the bundled photos |
 
-From this directory:
+## Setup
 
-```powershell
-python -B -m unittest -v
-python -B captioner.py demo.ppm
+Python 3.11.
+
+```bash
+python -m pip install -r requirements.txt
 ```
 
-To enable real inference, install compatible packages into your Python environment and supply an independently obtained, trusted local BLIP base checkpoint (config, processor/tokenizer, safetensors weights). The optional model and libraries are **not bundled**; this project never downloads them.
+The model weights (about 1 GB) are not in this repository and the code never
+downloads them. Get them once from
+[Salesforce/blip-image-captioning-base](https://huggingface.co/Salesforce/blip-image-captioning-base)
+(check its licence there), for example:
 
-```powershell
-python -m pip install -r requirements-optional.txt
-python -B captioner.py demo.ppm --model-dir "C:\path\to\local-blip"
+```bash
+huggingface-cli download Salesforce/blip-image-captioning-base --local-dir models/blip-base
+export BLIP_MODEL_DIR=models/blip-base      # PowerShell: $env:BLIP_MODEL_DIR="models\blip-base"
 ```
 
-Without `--model-dir`, only an existing local cache of `Salesforce/blip-image-captioning-base` is consulted. Successful inference emits JSON with image, model and caption. Any unavailable dependency, missing weights, invalid image, inference error or empty response yields no caption and exit 2. Use your own or authorized images and checkpoint; no protected media is included.
+Without `BLIP_MODEL_DIR` or `--model-dir`, only an existing Hugging Face cache is
+used. The download command is the standard Hugging Face CLI and was not re-run as
+part of this repository's checks.
 
-## Actual evidence
+## Run
 
-Verified on Windows / Python 3.14.6:
+```bash
+python captioner.py samples/photo_china.jpg
+python captioner.py samples/drawing_house.png --num-beams 3
+python -m streamlit run app.py               # http://127.0.0.1:8501
+```
 
-- **9/9 unit tests passed** (exit 0); mocked backend contract, missing dependency/weights, bad input, empty output, CLI failure.
-- Pillow verified the sample as PPM (96, 64).
-- Real demo command exit **2**: `ERROR: BLIP dependencies unavailable (No module named 'torch')...` with empty stdout. Transformers is also absent. **No real caption was generated.** Mocked tests verify plumbing, not model quality or successful real inference.
-- See `EVIDENCE.txt` for captured command output and exit codes.
+A 30-second walkthrough is in [DEMO.md](DEMO.md).
 
-## 30-second demo
+## Tests
 
-0–8 s: show the synthetic image and run `python -B captioner.py demo.ppm`. 8–18 s: show actual JSON if dependencies and weights are installed, otherwise the explicit error. 18–30 s: run tests and show the no-caption failure assertion.
+```bash
+python -m pip install -r requirements-ci.txt
+python -m pytest -q
+```
 
-## Costs and limitations
+These need no torch and no weights; the model is replaced by test doubles. With
+`BLIP_MODEL_DIR` set and `requirements.txt` installed, `test_real_model.py` also
+captions a photo with the real model, directly and through the UI.
 
-$0 external API fees; local electricity, memory, model storage and package setup are your costs. CPU-only; latency depends on hardware. Compatible PyTorch/Transformers/Pillow builds and a safetensors checkpoint are required; Python 3.14 wheel availability is platform-dependent. Real model latency/quality were not measured here. BLIP can misidentify objects, omit details, and hallucinate even when working; captions are model predictions, not verified facts. No OCR, batch API or video support.
+## Results
+
+Reproduce with `python evaluate.py --model-dir <dir>`. Raw data:
+[`results/captions.json`](results/captions.json).
+
+![Sample images with the captions the model produced](results/contact_sheet.png)
+
+| Image | Greedy caption | Verdict | Beam width 3 caption | Verdict |
+|---|---|---|---|---|
+| Red circle, blue square | the flag of france | wrong | a red and blue circle on a white background | partial |
+| House drawing | a house with a tree in the fore | partial | a house with a tree in front of it | partial |
+| Sailboat drawing | a sailboat floating in the ocean | correct | a sail boat floating in the ocean | correct |
+| Unlabelled bar chart | a bar chart with the number of people in each region | partial | same | partial |
+| Portrait (Grace Hopper) | a woman in a uniform standing in front of an american flag | correct | an older woman in a military uniform standing in front of an american flag | correct |
+| Pagoda | a pagoda tower | correct | a view of a pagoda tower in the middle of a lake | partial |
+| Flower | two orange flowers | correct | two orange flowers with green leaves in the background | correct |
+
+| Setting | Correct / partial / wrong | Keyword hits | Median inference |
+|---|---|---|---|
+| Greedy | 4 / 2 / 1 | 5 of 7 | 1.4 s |
+| Beam width 3 | 3 / 4 / 0 | 5 of 7 | 2.5 s |
+
+How to read this:
+
+- Seven images is a qualitative check, **not an accuracy measurement**. Verdicts
+  are the author's own judgement ([`samples/verdicts.json`](samples/verdicts.json)).
+- The model invents detail: a chart with no labels became "people in each region".
+- Longer captions from beam search added a wrong spatial claim on the pagoda.
+- Keywords were written before the run. The matcher was then fixed to accept
+  plurals ("flowers"), and the hits recomputed on the same captions.
+- Timings: 16 logical CPUs, 4 torch threads, median of 3 runs, on a machine
+  shared with other work. They exclude start-up. A cold first caption, including
+  importing torch and loading the model, took over a minute on the loaded
+  machine.
+
+Image sources and licences: [`samples/ATTRIBUTION.md`](samples/ATTRIBUTION.md).
+
+## Input handling
+
+| Check | Behaviour |
+|---|---|
+| Size | Over 10 MB is rejected after reading at most 10 MB + 1 byte |
+| Format | Detected from content, not extension: JPEG, PNG, WEBP, BMP, GIF, PPM |
+| Decompression bombs | Over 25 megapixels is rejected from the header, before decoding |
+| Corrupt or truncated files | Rejected by a full decode |
+| Animated images | Rejected |
+| Model directory | Missing files are named; a non-BLIP checkpoint is refused |
+
+## Trade-offs
+
+- **BLIP base** runs on an ordinary CPU; larger captioners describe more but need
+  more memory or a GPU.
+- **`pytorch_model.bin`** is the weight file used here. It is loaded with torch's
+  restricted `weights_only` loader; `model.safetensors` is preferred when present.
+- **Greedy by default:** faster; beam search is a slider and a flag.
+
+## Limitations
+
+- Captions can be wrong or invented. Do not use them unreviewed for accessibility,
+  moderation or identification.
+- English only, no OCR, no batch or video processing.
+- The UI is for local, single-user use and has no authentication. Each upload is
+  decoded in the server process.
+
+## Cost
+
+No API fees. About 1 GB of disk for the weights, RAM and local electricity.
