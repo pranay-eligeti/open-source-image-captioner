@@ -1,0 +1,54 @@
+Actual local verification (Python 3.14; measured, not simulated).
+
+$ python -B --version
+exit: 0
+stdout:
+Python 3.14.6
+
+stderr:
+(empty)
+
+$ python -B -m unittest -v
+exit: 0
+stdout:
+(empty)
+stderr:
+test_backend_contract_mock_only (test_captioner.CaptionTests.test_backend_contract_mock_only) ... ok
+test_bad_image_rejected (test_captioner.CaptionTests.test_bad_image_rejected) ... ok
+test_cli_dependency_failure_no_caption (test_captioner.CaptionTests.test_cli_dependency_failure_no_caption) ... ok
+test_empty_model_output_rejected (test_captioner.CaptionTests.test_empty_model_output_rejected) ... ok
+test_invalid_limit (test_captioner.CaptionTests.test_invalid_limit) ... ok
+test_missing_dependency_import (test_captioner.CaptionTests.test_missing_dependency_import) ... ok
+test_missing_image (test_captioner.CaptionTests.test_missing_image) ... ok
+test_missing_model_directory (test_captioner.CaptionTests.test_missing_model_directory) ... ok
+test_missing_weights_no_caption (test_captioner.CaptionTests.test_missing_weights_no_caption) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.029s
+
+OK
+
+
+$ python -B -c "import importlib.util as u; print({m: bool(u.find_spec(m)) for m in ('PIL', 'torch', 'transformers')})"
+exit: 0
+stdout:
+{'PIL': True, 'torch': False, 'transformers': False}
+
+stderr:
+(empty)
+
+$ python -B -c "from PIL import Image; im=Image.open('demo.ppm'); im.verify(); print('Demo image:', im.format, im.size)"
+exit: 0
+stdout:
+Demo image: PPM (96, 64)
+
+stderr:
+(empty)
+
+$ python -B captioner.py demo.ppm
+exit: 2
+stdout:
+(empty)
+stderr:
+ERROR: BLIP dependencies unavailable (No module named 'torch'). Install compatible Pillow, torch and transformers builds; no caption generated.
+

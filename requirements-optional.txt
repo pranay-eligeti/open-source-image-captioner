@@ -1,0 +1,4 @@
+# Optional only. Python 3.14-compatible wheels must be available for your platform.
+Pillow
+torch
+transformers>=4.46,<6
