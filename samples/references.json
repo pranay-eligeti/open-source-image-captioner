@@ -1,0 +1,12 @@
+{
+  "note": "Written by the project author before running the model. Each inner list is a set of accepted synonyms; a caption 'hits' only if every set has at least one word in it.",
+  "images": {
+    "drawing_shapes.png": {"reference": "a red circle and a blue square on a white background", "expect": [["red"], ["blue"], ["circle", "ball", "dot"], ["square", "rectangle", "cube"]]},
+    "drawing_house.png": {"reference": "a cartoon house with a red roof, a tree and a yellow sun", "expect": [["house", "home", "cottage"], ["tree"]]},
+    "drawing_sailboat.png": {"reference": "a sailboat with white sails on blue water", "expect": [["boat", "sailboat", "ship", "yacht"], ["water", "sea", "ocean", "sail", "sails"]]},
+    "drawing_bar_chart.png": {"reference": "a bar chart with five blue bars", "expect": [["chart", "graph"], ["bar", "bars"]]},
+    "photo_grace_hopper.jpg": {"reference": "a woman in a navy uniform and cap in front of a flag", "expect": [["woman", "officer", "admiral"], ["uniform", "navy", "military"]]},
+    "photo_china.jpg": {"reference": "a traditional Chinese temple pavilion with a curved roof among trees", "expect": [["temple", "pagoda", "building", "pavilion", "palace"], ["china", "chinese", "asian", "tree", "trees", "roof"]]},
+    "photo_flower.jpg": {"reference": "a close-up of an orange-red flower against a dark green background", "expect": [["flower", "dahlia", "blossom", "bloom"], ["red", "orange"]]}
+  }
+}
